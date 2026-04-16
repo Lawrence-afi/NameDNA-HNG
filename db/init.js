@@ -1,13 +1,28 @@
+import dotenv from "dotenv";
 import pkg from "pg";
 const { Pool } = pkg;
 
-const pool = new Pool({
-  host: "pg-c15d963-okonlawrence00-541.a.aivencloud.com",
-  port: 20103,
-  user: "avnadmin",
-  password: "AVNS_Lglf7ZNP45Vw0mK92DB",
-  database: "defaultdb",
+dotenv.config();
 
+const requiredVars = [
+  "PG_HOST",
+  "PG_PORT",
+  "PG_USER",
+  "PG_PASSWORD",
+  "PG_DATABASE",
+];
+
+const missing = requiredVars.filter((name) => !process.env[name]);
+if (missing.length > 0) {
+  throw new Error(`Missing required env vars: ${missing.join(", ")}`);
+}
+
+const pool = new Pool({
+  host: process.env.PG_HOST,
+  port: Number(process.env.PG_PORT),
+  user: process.env.PG_USER,
+  password: process.env.PG_PASSWORD,
+  database: process.env.PG_DATABASE,
   ssl: {
     rejectUnauthorized: false, // required for Aiven
   },
